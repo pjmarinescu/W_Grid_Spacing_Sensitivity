@@ -1,0 +1,5 @@
+These computer codes were developed in relation to a research study titled: "Convective Updraft Vertical Velocity Budgets and Their Sensitivity to Horizontal Grid Spacing"
+
+The W_Terms_Processing directory has the computer code used to calculate the terms of the vertical velocity tendency equation. The calc_ab directory includes the code to calculate the effective buouyancy acceleration (ab) data from the simulations, and the calc_base_var directory includes code to calculate the base states and base-state-dependent terms in the simulations. The dw_dt_stats_by_grid code calculates combines the data to back out dynamic pressure accelerations, and subsets the simulation data base on thresholds.
+
+The Analysis directory includes code that analyzes the processed model data using statistical methods and creates the Figures used in this manuscript.
