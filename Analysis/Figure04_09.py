@@ -168,20 +168,18 @@ rndm_seeds = np.arange(0,100,2)
 rand_samp_size = [0,100,1600,25600]
 
 # Make and Plot Histograams of w for all three modeling platforms
-cnt_arr = np.zeros((num_rand_samp,3, len(grids)))
-avg_arr = np.zeros((num_rand_samp,3, len(grids)))
-med_arr = np.zeros((num_rand_samp,3, len(grids)))
-p95_arr = np.zeros((num_rand_samp,3, len(grids)))
-p75_arr = np.zeros((num_rand_samp,3, len(grids)))
+cnt_arr = np.zeros((3, len(grids)))
+avg_arr = np.zeros((3, len(grids)))
+med_arr = np.zeros((3, len(grids)))
+p95_arr = np.zeros((3, len(grids)))
+p75_arr = np.zeros((3, len(grids)))
 w_arr = np.zeros((num_rand_samp,3, len(grids),len(pctiles)))
-wpct_arr = np.zeros((num_rand_samp,3, len(grids),len(pctiles)))
 
 cnt_arr_cn = np.zeros((num_rand_samp,3, len(cns), len(grids), len(mids2)))
 cnt_arr_cn_prof = np.zeros((num_rand_samp,3, len(cns), len(grids), len(mids2)))
 
 cnt_arr_cn_tot = np.zeros((num_rand_samp,3, len(cns), len(grids),len(pctiles)))
 avg_arr_cn = np.zeros((num_rand_samp,3, len(cns), len(grids),len(pctiles)))
-wpct_arr_cn = np.zeros((num_rand_samp,3, len(cns), len(grids),len(pctiles)))
 var1 = OrderedDict()
 var2 = OrderedDict()
 
@@ -248,7 +246,7 @@ for pctile in pctiles:
                             rng = np.random.default_rng(seed=rndm_seeds[r])
                             rand_ind = rng.choice(arr_size,random_sample_size,replace=False)
 
-                            
+                            # Cumulate the results into one array for each altitude, simulation, and random sample
                             if (r == 0) and (c == 0) and (j == 0):
                                 var1[g] = var1_temp_j[rand_ind]
                                 var2[g] = var2_temp_j[rand_ind]
@@ -259,40 +257,27 @@ for pctile in pctiles:
                             cnt_arr_cn_prof[r,cntm,c,g-1,j] = np.shape(var1_temp_j)[0]
                             cnt_arr_cn[r,cntm,c,g-1,j] = np.shape(var1_temp_j[rand_ind])[0]
 
-                        wpct_arr_cn[r,cntm,c,cntg,cntp] = np.nanpercentile(var1_temp,pctile)       
                         avg_arr_cn[r,cntm,c,cntg,cntp] = np.nanmean(var1_temp)      
                         cnt_arr_cn_tot[r,cntm,c,cntg,cntp] = len(var1_temp)
 
-                    avg_arr[r,cntm,g-1] = np.nanmean(var1[g])       
-                    cnt_arr[r,cntm,g-1] = len(var1[g])*cnt_adj[g-1]       
-                    med_arr[r,cntm,g-1] = np.nanpercentile(var1[g],50)       
-                    p75_arr[r,cntm,g-1] = np.nanpercentile(var1[g],75)       
-                    p95_arr[r,cntm,g-1] = np.nanpercentile(var1[g],95)       
+                avg_arr[cntm,g-1] = np.nanmean(var1[g])       
+                cnt_arr[cntm,g-1] = len(var1[g])*cnt_adj[g-1]       
+                med_arr[cntm,g-1] = np.nanpercentile(var1[g],50)       
+                p75_arr[cntm,g-1] = np.nanpercentile(var1[g],75)       
+                p95_arr[cntm,g-1] = np.nanpercentile(var1[g],95)       
 
-                    #cnt_arr[cntm,cntg,cntp,j] = len(v1_temp)*cnt_adj[cntg]
-                    #avg_arr[cntm,cntg,cntp,j] = np.nanmean(v1_temp)
-                    #med_arr[cntm,cntg,cntp,j] = np.nanmedian(v1_temp)
-                    #w_arr[cntm,cntg,cntp,j] = np.nanmedian(v1_temp)
-                    #wpct_arr[cntm,cntg,cntp,j] = np.nanpercentile(v1_temp,pctile)   
-
-                    #avg_arr[cntg,:][cnt_arr[cntg,:] < minsize] = np.nan        
-                    #med_arr[cntg,:][cnt_arr[cntg,:] < minsize] = np.nan        
-                    #del(var1,var2)
                 cntg = cntg + 1
             
             bins = np.arange(5,60.1,5)
             for g in np.arange(1,4):
                 hist, bin_edges = np.histogram(var1[g],bins=bins)
                 hist = np.insert(hist,0,0)
-                ax[cntm].step(bin_edges,hist/np.sum(hist),ls=mls[g-1],c=mcs[models[cntm]],label=lblnames[g]+': '+f"{np.nanmean(avg_arr[:,cntm,g-1],axis=0):.1f}"+' | '+f"{np.nanmean(med_arr[:,cntm,g-1],axis=0):.1f}"+' | '+f"{np.nanmean(p95_arr[:,cntm,g-1],axis=0):.1f}")
+                ax[cntm].step(bin_edges,hist/np.sum(hist),ls=mls[g-1],c=mcs[models[cntm]],label=lblnames[g]+': '+f"{med_arr[cntm,g-1]:.1f}"+' | '+f"{avg_arr[cntm,g-1]:.1f}"+' | '+f"{p95_arr[cntm,g-1]:.1f}")
                 ax[cntm].set_yscale('log')
-                ax[cntm].plot([np.nanmean(avg_arr[:,cntm,g-1],axis=0),np.nanmean(avg_arr[:,cntm,g-1],axis=0)],ylims,ls=mls[g-1],c='k',label='_no_legend_')
-                ax[cntm].plot([np.nanmean(med_arr[:,cntm,g-1],axis=0),np.nanmean(med_arr[:,cntm,g-1],axis=0)],ylims,ls=mls[g-1],c='b',label='_no_legend_')
-#                ax[cntm].plot([p75_arr[cntm,g-1],p75_arr[cntm,g-1]],ylims,ls=mls[g-1],c='r',label='_no_legend_')
-                ax[cntm].plot([np.nanmean(p95_arr[:,cntm,g-1],axis=0),np.nanmean(p95_arr[:,cntm,g-1],axis=0)],ylims,ls=mls[g-1],c='r',label='_no_legend_')
+                ax[cntm].plot([avg_arr[cntm,g-1],avg_arr[cntm,g-1]],ylims,ls=mls[g-1],c='k',label='_no_legend_')
+                ax[cntm].plot([med_arr[cntm,g-1],med_arr[cntm,g-1]],ylims,ls=mls[g-1],c='b',label='_no_legend_')
+                ax[cntm].plot([p95_arr[cntm,g-1],p95_arr[cntm,g-1]],ylims,ls=mls[g-1],c='r',label='_no_legend_')
 
-                #                ax[cntm].plot([avg_arr[cntm,g-1],avg_arr[cntm,g-1]],ylims,ls=mls[g-1],c='k',label='G'+str(int(g))+' (Mean)')
-#                ax[cntm].plot([med_arr[cntm,g-1],med_arr[cntm,g-1]],ylims,ls=mls[g-1],c='b',label='G'+str(int(g))+' (Median)')
                 ax[cntm].set_xscale('log')
             ax[cntm].legend(fontsize = fs_leg)
             ax[cntm].set_title(ttl_lbls[cntm]+modelnames[models[cntm]])
@@ -307,18 +292,27 @@ for pctile in pctiles:
     cntp = cntp + 1
     
 plt.tight_layout()
-plt.savefig("/home/pmarin/INCUS/Code/Grid_Spacing_Sensitivity/Analysis/Figure04.png", dpi=300, bbox_inches="tight")
+plt.savefig(savepath+"Figures/Figure04.png", dpi=300, bbox_inches="tight")
+plt.savefig(savepath+"Figures/Figure04.pdf", dpi=300, bbox_inches="tight")
 
+# Save data to make Figure 04
 import pickle
 pick_data = {"avg": avg_arr, 
         "cnt": cnt_arr,
         "med": med_arr,
         "p75": p75_arr,
-        "p95": p95_arr}
+        "p95": p95_arr,
+        "var1": var1}
         
 # Save the object to a file
-with open("hist_data_fix_seeds_wo_replacement.p", "wb") as file:
+with open("Figure04_hist_data_fix_seeds_wo_replacement.p", "wb") as file:
     pickle.dump(pick_data, file)
+
+#############
+## Figure 09 Make total volume plot
+## Does not include random samples, since we what to capture total volume from each simulation
+## Random samples would make total volumes the same
+############
 
 # Define arrays
 cnt_arr = np.zeros((3, len(grids)))
@@ -407,4 +401,16 @@ for m in models:
     cntm = cntm + 1
 
 plt.tight_layout()
-plt.savefig("/home/pmarin/INCUS/Code/Grid_Spacing_Sensitivity/Analysis/Figure09.png", dpi=300, bbox_inches="tight")
+plt.savefig(savepath+"Figures/Figure09.png", dpi=300, bbox_inches="tight")
+plt.savefig(savepath+"Figures/Figure09.pdf", dpi=300, bbox_inches="tight")
+
+# Save data to make Figure 09
+pick_data = {"var1": var1, 
+        "var2": var2,
+        "z1ds": z1ds,
+        "cnt_adj": cnt_adj}
+ 
+# Save the object to a file
+with open("Figure09_hist_data_fix_seeds_wo_replacement.p", "wb") as file:
+    pickle.dump(pick_data, file)
+
