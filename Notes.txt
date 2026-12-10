@@ -1,5 +1,12 @@
-These computer codes were developed in relation to a research study titled: "Stronger Aloft, Weaker Below: A Vertical Velocity Budget Perspective on the Grid Spacing Sensitivity of Maritime Convective Updrafts"
+These computer codes were developed in relation to a research study titled: "Stronger Aloft, Weaker Below: A Vertical Velocity Budget Perspective on the Grid Spacing Sensitivity of Maritime Convective Updrafts" which was submitted to the Journal of Geophysical Research: Atmosphere.
 
-The W_Terms_Processing directory has the computer code used to calculate the terms of the vertical velocity tendency equation. The calc_ab directory includes the code to calculate the effective buouyancy acceleration (ab) data from the simulations, and the calc_base_var directory includes code to calculate the base states and base-state-dependent terms in the simulations. The dw_dt_stats_by_grid code calculates combines the data to back out dynamic pressure accelerations, and subsets the simulation data base on thresholds. The ab_calc_comparison_CM1 script compares the off-line Jacobi solver of a_b to the values of a_b output directly by the CM1 model. 
+The W_Terms_Processing directory has the following computer code that calculate the terms of the vertical velocity tendency equation, including
+  1) a calc_ab directory that has the code to calculate the effective buouyancy acceleration (a_b) data from the NWP simulations using a Jacobi solver with conjugate gradient descent
+  2) a calc_base_var directory that has the code to calculate the base states and base-state-dependent terms in the simulations
+  3) dw_dt_stats_by_grid python scripts that combines processed terms of the vertical velocity tendency budget equation and backs out the dynamic pressure accelerations (a_d). This code also subsets the NWP simulation data based on w and total condensate thresholds. 
+  4) the slurm submission scripts to run the data analysis code on our local computing system
+  5) ab_calc_comparison_CM1 ipython notebook that compares the off-line Jacobi solver of a_b to the values of a_b output directly by the CM1 model, as a way to test the accuracy of the Jacobi solver 
 
-The Analysis directory includes code that analyzes the processed model data using statistical methods and creates the Figures used in this manuscript. The data presented in the Figures are also saved in the subdirectory "Data_for_Plots".
+The Analysis directory includes the following computer code and data:
+  1) code that analyzes the processed model data using statistical methods and creates the Figures used in this manuscript. These are each labeled by the Figure number.
+  2) the data from the figures are also saved in the subdirectory "Data_for_Plots".
