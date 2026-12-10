@@ -214,6 +214,7 @@ fs_leg = 11
 lw = 4
 ylims = [0.00001,3]
 cntp = 0
+hist_save = OrderedDict()
 for pctile in pctiles:
     print(cntp)
     cntm = 0
@@ -272,6 +273,7 @@ for pctile in pctiles:
             for g in np.arange(1,4):
                 hist, bin_edges = np.histogram(var1[g],bins=bins)
                 hist = np.insert(hist,0,0)
+                hist_save[g,cntm] = np.copy(hist)
                 ax[cntm].step(bin_edges,hist/np.sum(hist),ls=mls[g-1],c=mcs[models[cntm]],label=lblnames[g]+': '+f"{med_arr[cntm,g-1]:.1f}"+' | '+f"{avg_arr[cntm,g-1]:.1f}"+' | '+f"{p95_arr[cntm,g-1]:.1f}")
                 ax[cntm].set_yscale('log')
                 ax[cntm].plot([avg_arr[cntm,g-1],avg_arr[cntm,g-1]],ylims,ls=mls[g-1],c='k',label='_no_legend_')
@@ -302,10 +304,11 @@ pick_data = {"avg": avg_arr,
         "med": med_arr,
         "p75": p75_arr,
         "p95": p95_arr,
-        "var1": var1}
+        "hist": hist_save,
+        "bins": bin_edges}
         
 # Save the object to a file
-with open("Figure04_hist_data_fix_seeds_wo_replacement.p", "wb") as file:
+with open("Data_for_Plots/Figure04_hist_data_fix_seeds_wo_replacement.p", "wb") as file:
     pickle.dump(pick_data, file)
 
 #############
@@ -347,6 +350,7 @@ fs_leg = 12
 lw = 4
 cntm = 0
 fig,ax = plt.subplots(1,3,figsize=[18,5])
+hist_save = OrderedDict()
 for m in models:
     print(m)
     for varin in varins:
@@ -385,6 +389,7 @@ for m in models:
             print(m,g,vol_per_w[g-1,0]/np.sum(vol_per_w[g-1,:])*100)
             
             hist_plot = np.insert(vol_per_w[g-1,:],0,0)
+            hist_save[g,cntm] = np.copy(hist_plot) 
 #            ax[cntm].step(bins,hist_plot,ls=mls[g-1],c=mcs[models[cntm]],label=lblnames[g]+' (Total Volume > 5 m s$^{-1}$: '+f"{np.nansum(vol_per_w[g-1,:]):.2e}"+')')
             ax[cntm].step(bins,hist_plot,ls=mls[g-1],c=mcs[models[cntm]],label=lblnames[g]+' (Total Volume: '+f"{np.nansum(vol_per_w[g-1,:]):.2e}"+')')
             ax[cntm].set_yscale('log')
@@ -405,12 +410,12 @@ plt.savefig(savepath+"Figures/Figure09.png", dpi=300, bbox_inches="tight")
 plt.savefig(savepath+"Figures/Figure09.pdf", dpi=300, bbox_inches="tight")
 
 # Save data to make Figure 09
-pick_data = {"var1": var1, 
-        "var2": var2,
+pick_data = {"hist": hist_save,
+        "bins": bins, 
         "z1ds": z1ds,
         "cnt_adj": cnt_adj}
  
 # Save the object to a file
-with open("Figure09_hist_data_fix_seeds_wo_replacement.p", "wb") as file:
+with open("Data_for_Plots/Figure09_hist_data_fix_seeds_wo_replacement.p", "wb") as file:
     pickle.dump(pick_data, file)
 
